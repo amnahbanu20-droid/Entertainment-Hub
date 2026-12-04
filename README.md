@@ -1,2 +1,2 @@
 # Entertainment-Hub
-Entertainment Hub is a responsive web application for exploring, tracking, and managing favourite web series. Features include series search, favourites, ratings, reviews, and release notifications. Built using HTML, CSS, Bootstrap 5, and JavaScript with Local Storage and Browser Notification API.
+Entertainment Hub is a responsive web-based application designed to help users explore, track, and manage their favourite web series. It includes features such as series search, favourites, ratings, reviews, and release notifications. Developed using HTML, CSS, Bootstrap 5, and JavaScript, it uses Local Storage and browser APIs to manage user data and interactions. The project provides an interactive, user-friendly entertainment tracking experience.
