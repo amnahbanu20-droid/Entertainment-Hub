@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entertainment Hub Pro+</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        :root {
+            --background-color: #0f0f12; --surface-color: #1a1a1f; --primary-accent: #e50914;
+            --primary-accent-hover: #f40612; --secondary-accent: #4a90e2; --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6; --border-color: rgba(255, 255, 255, 0.1);
+            --border-radius-main: 12px; --shadow-color: rgba(0, 0, 0, 0.5);
+            --shadow-strong-color: rgba(0, 0, 0, 0.7);
+        }
+        body {
+            margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color); color: var(--text-primary); overflow-x: hidden;
+        }
+        .app-header {
+            position: sticky; top: 0; padding: 15px 40px; display: flex;
+            justify-content: space-between; align-items: center; background: rgba(15, 15, 18, 0.7);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-color); z-index: 1000;
+        }
+        .header-group { display: flex; align-items: center; gap: 20px; }
+        .nav-container { display: flex; gap: 10px; }
+        .nav-button {
+            background: transparent; border: none; color: var(--text-secondary); font-size: 1rem;
+            font-weight: 500; padding: 10px 15px; cursor: pointer; border-radius: 8px;
+            transition: color 0.3s, background-color 0.3s;
+        }
+        .nav-button:hover { color: var(--text-primary); background-color: rgba(255, 255, 255, 0.05); }
+        .nav-button.active { color: var(--text-primary); background-color: var(--primary-accent); }
+        .profile-icon {
+            font-size: 1.8rem; color: var(--text-secondary);
+            transition: color 0.3s, transform 0.3s;
+        }
+        .profile-icon:hover { color: var(--text-primary); transform: scale(1.1); }
+        .logo-box {
+            width: 45px; height: 45px; background: linear-gradient(var(--surface-color), var(--surface-color)) padding-box,
+            linear-gradient(45deg, var(--primary-accent), var(--secondary-accent)) border-box;
+            border: 2px solid transparent; border-radius: 12px; cursor: pointer;
+            position: relative; transition: transform 0.3s ease;
+        }
+        .logo-box:hover { transform: scale(1.1) rotate(-8deg); }
+        .logo-box::before, .logo-box::after {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 60%; height: 5px; background-color: var(--text-secondary); border-radius: 2px;
+        }
+        .logo-box::before { top: 10px; } .logo-box::after { bottom: 10px; }
+        .search-container { display: flex; }
+        #search-input {
+            padding: 10px 15px; border: 1px solid transparent; background: var(--surface-color);
+            color: var(--text-primary); border-radius: var(--border-radius-main) 0 0 var(--border-radius-main);
+            outline: none; transition: border-color 0.3s, box-shadow 0.3s; width: 300px;
+        }
+        #search-input:focus { border-color: var(--primary-accent); box-shadow: 0 0 15px rgba(229, 9, 20, 0.4); }
+        #search-button {
+            padding: 10px 16px; border: none; background: var(--primary-accent); color: var(--text-primary);
+            border-radius: 0 var(--border-radius-main) var(--border-radius-main) 0;
+            cursor: pointer; font-weight: bold; transition: background 0.3s;
+        }
+        #search-button:hover { background: var(--primary-accent-hover); }
+        .app-main { padding: 40px; }
+        #content-display {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 35px;
+        }
+        .content-title {
+            grid-column: 1 / -1; font-size: 2.2rem; font-weight: 700;
+            margin-bottom: -10px; color: var(--text-primary);
+        }
+        .empty-state-message {
+            grid-column: 1 / -1; text-align: center; padding: 50px;
+            font-size: 1.2rem; color: var(--text-secondary);
+        }
+        .skeleton-card {
+            background: var(--surface-color); border-radius: var(--border-radius-main);
+            overflow: hidden; animation: pulse 1.5s infinite ease-in-out;
+        }
+        .skeleton-card .skeleton-img { width: 100%; height: 380px; background: #2a2a2f; }
+        .skeleton-card .skeleton-info { padding: 15px; }
+        .skeleton-card .skeleton-line { height: 20px; background: #2a2a2f; border-radius: 4px; margin-bottom: 10px; }
+        .skeleton-card .skeleton-line.short { width: 60%; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        .item-card {
+            background: var(--surface-color); border-radius: var(--border-radius-main); overflow: hidden;
+            box-shadow: 0 8px 20px var(--shadow-color); position: relative; cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: cardFadeIn 0.5s ease-out forwards; opacity: 0;
+        }
+        @keyframes cardFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .item-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px var(--shadow-strong-color); }
+        .item-card img { width: 100%; height: 380px; object-fit: cover; display: block; border-bottom: 3px solid var(--primary-accent); }
+        .item-info { padding: 15px; }
+        .item-info h3 { font-size: 1.1rem; margin: 0 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-info p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
+        .favorite-button {
+            position: absolute; top: 15px; right: 15px; background: rgba(16, 16, 16, 0.7);
+            backdrop-filter: blur(5px); border: 1px solid var(--border-color);
+            border-radius: 50%; width: 40px; height: 40px; display: flex;
+            align-items: center; justify-content: center; cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s; z-index: 2;
+        }
+        .favorite-button:hover { transform: scale(1.1); }
+        .favorite-button i { color: var(--text-primary); font-size: 1.2rem; transition: color 0.2s; }
+        .favorite-button.favorited i { color: var(--primary-accent); font-weight: 900; }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); justify-content: center;
+            align-items: center; z-index: 9999; padding: 20px;
+        }
+        .modal-content {
+            background: var(--surface-color); color: var(--text-primary); max-width: 800px;
+            width: 95%; border-radius: var(--border-radius-main); padding: 30px;
+            border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-strong-color);
+            animation: popUp 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28); position: relative;
+            max-height: 90vh; overflow-y: auto;
+        }
+        @keyframes popUp { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-content h2 { margin-top: 0; font-size: 2rem; }
+        .close-button {
+            position: absolute; top: 15px; right: 20px; font-size: 2.5rem; color: var(--text-secondary);
+            cursor: pointer; transition: color 0.3s, transform 0.3s; line-height: 1;
+        }
+        .close-button:hover { color: var(--text-primary); transform: rotate(90deg); }
+        .player-container {
+            margin-top: 20px; position: relative; padding-bottom: 56.25%; height: 0;
+            overflow: hidden; background: #000; border-radius: 8px;
+        }
+        .player-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        audio { margin-top: 15px; width: 100%; }
+        .app-footer {
+            text-align: center; padding: 40px 20px; margin-top: 30px;
+            color: var(--text-secondary); border-top: 1px solid var(--border-color);
+        }
+        #toast-container {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 2000; display: flex; flex-direction: column; gap: 10px; align-items: center;
+        }
+        .toast {
+            padding: 12px 20px; background: rgba(40, 40, 40, 0.8); backdrop-filter: blur(10px);
+            color: var(--text-primary); border-radius: var(--border-radius-main);
+            box-shadow: 0 4px 15px var(--shadow-color); display: flex;
+            align-items: center; gap: 10px; animation: slideIn 0.3s ease forwards, fadeOut 0.5s ease 3s forwards;
+        }
+        .toast.success .toast-icon { color: #34c759; }
+        .toast.error .toast-icon { color: #ff3b30; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-group">
+            <a href="login.html" aria-label="Login Page">
+    <div class="logo-box" id="logo"></div>
+</a>
+            <div class="nav-container">
+                <button class="nav-button active" data-category="movies">Movies</button>
+                <button class="nav-button" data-category="music">Music</button>
+                <button class="nav-button" data-category="games">Games</button>
+                <button class="nav-button" data-category="favorites">Favorites</button>
+            </div>
+        </div>
+        <div class="header-group">
+            <div class="search-container">
+                <input id="search-input" placeholder="Search movies...">
+                <button id="search-button"><i class="fas fa-search"></i></button>
+            </div>
+            <a href="profile.html" aria-label="View Profile">
+                <i class="fas fa-user-circle profile-icon"></i>
+            </a>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="content-display"></section>
+    </main>
+    
+    <footer class="app-footer">
+        <p>&copy; 2025 Entertainment Hub Pro+</p>
+    </footer>
+
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-title"></h2>
+            <p id="modal-description"></p>
+            <div id="modal-player" class="player-container"></div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+// ---------------- CONFIG ----------------
+const TMDB_API_KEY = "YOUR_TMDB_API_KEY_HERE";
+const RAWG_API_KEY = "8bd98a1fc8da43a7a44b56b493a518f2";
+const OMDB_API_KEY = "b5052aa6"; // <-- add your OMDb key here
+const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
+const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/500x750?text=No+Image';
+// ----------------------------------------
+
+document.addEventListener('DOMContentLoaded', () => {
+    const contentGrid = document.getElementById('content-display');
+    const searchInput = document.getElementById('search-input');
+    const searchButton = document.getElementById('search-button');
+    const navButtons = document.querySelectorAll('.nav-button');
+    const logo = document.getElementById('logo');
+    const itemModal = document.getElementById('item-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDescription = document.getElementById('modal-description');
+    const modalPlayer = document.getElementById('modal-player');
+    const closeButton = document.querySelector('.close-button');
+
+    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    let recentSearches = JSON.parse(localStorage.getItem('recentSearches')) || [];
+    let currentData = [];
+
+    const saveFavorites = () => localStorage.setItem('favorites', JSON.stringify(favorites));
+    const saveRecentSearches = () => {
+        recentSearches = [...new Set(recentSearches)].slice(-5);
+        localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+    };
+    const uidIsFavorite = (uid) => favorites.some(f => f.uid === uid);
+
+    function showToast(message, isSuccess = true) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${isSuccess ? 'success' : 'error'}`;
+        const iconClass = isSuccess ? 'fa-check-circle' : 'fa-times-circle';
+        toast.innerHTML = `<i class="fas ${iconClass} toast-icon"></i> ${escapeHTML(message)}`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3400);
+    }
+    
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>"']/g, tag => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[tag] || tag));
+    }
+
+    async function fetchFromAPI(url, errorMessage) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            console.error(errorMessage, error);
+            showToast("Failed to fetch data. Check console.", false);
+            return null;
+        }
+    }
+
+    // ---------------- TMDB ----------------
+    async function fetchFromTMDB(endpoint) {
+        if (!TMDB_API_KEY) {
+            console.error("TMDB API Key is missing!");
+            contentGrid.innerHTML = `<h2 class="content-title" style="color: #ff3b30;">Error: TMDB API Key not configured.</h2>`;
+            return [];
+        }
+        const url = `https://api.themoviedb.org/3/${endpoint}&api_key=${TMDB_API_KEY}&language=en-US`;
+        const res = await fetchFromAPI(url, "Error fetching from TMDB:");
+        if (!res || !res.results) return [];
+        return res.results.map(item => ({
+            uid: `tmdb:${item.id}`, id: item.id, tmdbId: item.id, title: item.title || item.name, category: 'movies',
+            image: item.poster_path ? (TMDB_IMAGE_BASE + item.poster_path) : PLACEHOLDER_IMAGE,
+            description: `Released: ${item.release_date || 'N/A'}. Rating: ${item.vote_average.toFixed(1)}/10`,
+            overview: item.overview
+        }));
+    }
+
+    async function fetchMovieTrailer(movieId) {
+        const url = `https://api.themoviedb.org/3/movie/${movieId}/videos?api_key=${TMDB_API_KEY}&language=en-US`;
+        const data = await fetchFromAPI(url, "Error fetching trailer:");
+        if (data && data.results) {
+            const trailer = data.results.find(vid => vid.site === 'YouTube' && vid.type === 'Trailer');
+            return trailer ? `https://www.youtube.com/embed/${trailer.key}` : null;
+        }
+        return null;
+    }
+
+    const fetchTrendingMovies = () => fetchFromTMDB('movie/popular?');
+    const fetchMovieRecommendations = (movieId) => fetchFromTMDB(`movie/${movieId}/recommendations?`);
+    const searchMoviesTMDB = (query) => fetchFromTMDB(`search/movie?query=${encodeURIComponent(query)}`);
+
+    // ---------------- OMDb ----------------
+    async function searchMoviesOMDb(query) {
+        if (!OMDB_API_KEY) {
+            console.error("OMDb API Key is missing!");
+            return [];
+        }
+        const url = `https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query)}`;
+        const res = await fetchFromAPI(url, "Error fetching from OMDb:");
+        if (!res || !res.Search) return [];
+        return res.Search.map(item => ({
+            uid: `omdb:${item.imdbID}`, id: item.imdbID, title: item.Title, category: 'movies',
+            image: item.Poster !== "N/A" ? item.Poster : PLACEHOLDER_IMAGE,
+            description: `${item.Type} (${item.Year})`,
+            overview: ""
+        }));
+    }
+
+    // ---------------- Music (iTunes) ----------------
+    async function fetchMusiciTunes(query) {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=musicTrack&limit=20`;
+        const res = await fetchFromAPI(url, "Error fetching from iTunes:");
+        return (res.results || []).map(track => ({
+            uid: `music:${track.trackId}`, id: track.trackId, title: track.trackName, category: 'music',
+            image: track.artworkUrl100.replace('100x100', '600x600') || PLACEHOLDER_IMAGE,
+            description: `${track.artistName} - ${track.collectionName}`,
+            previewUrl: track.previewUrl
+        }));
+    }
+
+    // ---------------- Games (RAWG) ----------------
+    async function fetchGamesRAWG(query) {
+        if (!RAWG_API_KEY) {
+            console.error("RAWG API Key is missing!");
+            contentGrid.innerHTML = `<h2 class="content-title" style="color: #ff3b30;">Error: RAWG API Key not configured.</h2>`;
+            return [];
+        }
+        const url = `https://api.rawg.io/api/games?key=${RAWG_API_KEY}&search=${encodeURIComponent(query)}&page_size=20`;
+        const res = await fetchFromAPI(url, "Error fetching from RAWG:");
+        return (res.results || []).map(game => ({
+            uid: `game:${game.id}`, id: game.id, title: game.name, category: 'games',
+            image: game.background_image || PLACEHOLDER_IMAGE,
+            description: `Rating: ${game.rating || "N/A"}`,
+            overview: `Released: ${game.released || 'N/A'}`
+        }));
+    }
+
+    // ---------------- Render helpers ----------------
+    function renderSkeletons(count = 10) {
+        contentGrid.innerHTML = `<h2 class="content-title">Loading...</h2>`;
+        for (let i = 0; i < count; i++) {
+            const skeletonCard = document.createElement('div');
+            skeletonCard.className = 'skeleton-card';
+            skeletonCard.innerHTML = `<div class="skeleton-img"></div><div class="skeleton-info"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>`;
+            contentGrid.appendChild(skeletonCard);
+        }
+    }
+
+    function renderContent(items, title = '') {
+        contentGrid.innerHTML = '';
+        if (title) {
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'content-title';
+            titleEl.textContent = escapeHTML(title);
+            contentGrid.appendChild(titleEl);
+        }
+        if (!items || items.length === 0) {
+             const emptyMsg = document.createElement('p');
+             emptyMsg.className = 'empty-state-message';
+             emptyMsg.textContent = 'No items found. Try a different search!';
+             if (document.querySelector('.nav-button.active')?.dataset.category === 'favorites' && favorites.length === 0) {
+                emptyMsg.textContent = 'You have no favorites yet. Add some!';
+             }
+             contentGrid.appendChild(emptyMsg);
+             return;
+        }
+        items.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.dataset.uid = item.uid;
+            card.style.animationDelay = `${index * 50}ms`;
+            const isFavorite = uidIsFavorite(item.uid);
+            card.innerHTML = `
+                <img src="${item.image}" alt="${escapeHTML(item.title)}" loading="lazy">
+                <div class="item-info">
+                    <h3>${escapeHTML(item.title)}</h3>
+                    <p>${escapeHTML(item.description || '')}</p>
+                </div>
+                <button class="favorite-button ${isFavorite ? 'favorited' : ''}" data-uid="${item.uid}">
+                    <i class="fas fa-heart"></i>
+                </button>`;
+            contentGrid.appendChild(card);
+        });
+    }
+
+    // ---------------- Search/Display ----------------
+    async function showMovieSuggestions() {
+        renderSkeletons();
+        let movieFavorites = favorites.filter(f => f.category === 'movies' && f.tmdbId);
+        let suggestions = [];
+        let title = '';
+        if (movieFavorites.length > 0) {
+            const randomFav = movieFavorites[Math.floor(Math.random() * movieFavorites.length)];
+            suggestions = await fetchMovieRecommendations(randomFav.tmdbId);
+            title = `Because You Liked ${randomFav.title}`;
+        } else {
+            suggestions = await fetchTrendingMovies();
+            title = "Popular Movies (TMDB)";
+        }
+        currentData = suggestions;
+        renderContent(suggestions, title);
+    }
+
+    const handleSearchOrDisplay = async () => {
+        const activeButton = document.querySelector('.nav-button.active');
+        const category = activeButton.dataset.category;
+        const searchTerm = searchInput.value.trim();
+        
+        renderSkeletons();
+
+        if (category === 'favorites') {
+            currentData = favorites;
+            renderContent(favorites, "Your Favorites");
+            return;
+        }
+
+        if (!searchTerm) {
+            if (category === 'movies') showMovieSuggestions();
+            else renderContent([], `Search for ${category} to see results.`);
+            return;
+        }
+        
+        recentSearches.push(searchTerm);
+        saveRecentSearches();
+
+        let results = [];
+        let title = `Results for "${searchTerm}"`;
+
+        switch (category) {
+            case 'movies': {
+                // Combine TMDB + OMDb results
+                const tmdbResults = await searchMoviesTMDB(searchTerm);
+                const omdbResults = await searchMoviesOMDb(searchTerm);
+                results = [...tmdbResults, ...omdbResults];
+                break;
+            }
+            case 'music':  results = await fetchMusiciTunes(searchTerm); break;
+            case 'games':  results = await fetchGamesRAWG(searchTerm); break;
+        }
+
+        currentData = results;
+        renderContent(results, title);
+    };
+
+    // ---------------- Event Listeners ----------------
+    navButtons.forEach(button => {
+        button.addEventListener('click', (e) => {
+            navButtons.forEach(btn => btn.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            const category = e.currentTarget.dataset.category;
+            searchInput.placeholder = `Search ${category}...`;
+            searchInput.value = ''; 
+            handleSearchOrDisplay();
+        });
+    });
+
+    logo.addEventListener('click', () => document.querySelector('.nav-button[data-category="movies"]').click());
+    searchButton.addEventListener('click', handleSearchOrDisplay);
+    searchInput.addEventListener('keyup', (e) => e.key === 'Enter' && handleSearchOrDisplay());
+
+    // ---------------- Card Clicks ----------------
+    contentGrid.addEventListener('click', async (e) => {
+        const favoriteButton = e.target.closest('.favorite-button');
+        const card = e.target.closest('.item-card');
+        if (favoriteButton) {
+            const uid = favoriteButton.dataset.uid;
+            const item = currentData.find(i => i.uid === uid) || favorites.find(f => f.uid === uid);
+            const existingIndex = favorites.findIndex(f => f.uid === uid);
+            if (existingIndex >= 0) {
+                favorites.splice(existingIndex, 1);
+                showToast("Removed from favorites", false);
+            } else if (item) {
+                favorites.push(item);
+                showToast("Added to favorites!");
+            }
+            saveFavorites();
+            if (document.querySelector('.nav-button.active')?.dataset.category === 'favorites') {
+                renderContent(favorites, "Your Favorites");
+            } else {
+                favoriteButton.classList.toggle('favorited', existingIndex < 0);
+            }
+        } else if (card) {
+            const uid = card.dataset.uid;
+            const item = currentData.find(i => i.uid === uid) || favorites.find(f => f.uid === uid);
+            if (!item) return;
+            modalTitle.textContent = item.title;
+            modalDescription.textContent = item.overview || item.description;
+            modalPlayer.innerHTML = '<p>Loading player...</p>';
+            itemModal.style.display = 'flex';
+
+            if (item.category === 'music' && item.previewUrl) {
+                modalPlayer.innerHTML = `<audio controls autoplay src="${item.previewUrl}"></audio>`;
+            } else if (item.category === 'movies' && item.tmdbId) {
+                const trailerUrl = await fetchMovieTrailer(item.tmdbId);
+                if (trailerUrl) {
+                    modalPlayer.innerHTML = `<iframe src="${trailerUrl}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else {
+                    modalPlayer.innerHTML = `<p>No trailer available for this movie.</p>`;
+                }
+            } else {
+                modalPlayer.innerHTML = '';
+            }
+        }
+    });
+
+    // ---------------- Modal Close ----------------
+    const closeModal = () => {
+        itemModal.style.display = 'none';
+        modalPlayer.innerHTML = '';
+    };
+    closeButton.addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => { if (e.target === itemModal) closeModal(); });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    // ---------------- Init ----------------
+    showMovieSuggestions();
+});
+</script>
+
+</body>
+</html>
